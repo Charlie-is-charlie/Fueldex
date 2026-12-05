@@ -1,0 +1,15 @@
+# Local personal notes & raw capture files
+_local_notes/
+*.sse
+*-价格.md
+
+# Build outputs (upload compiled .exe to GitHub Releases instead)
+*.exe
+*.pdb
+
+# Local temp & backup files
+*.bak
+*.log
+*.user
+.DS_Store
+Thumbs.db
