@@ -1,0 +1,200 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 470" width="1040" height="470">
+  <defs>
+    <linearGradient id="bg2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F1F5F9"/>
+      <stop offset="50%" stop-color="#E8EEF5"/>
+      <stop offset="100%" stop-color="#DCE4F0"/>
+    </linearGradient>
+    <filter id="sh2" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#0F172A" flood-opacity="0.12"/>
+    </filter>
+    <style>
+      .sans { font-family: "Segoe UI", "Microsoft YaHei UI", -apple-system, BlinkMacSystemFont, sans-serif; }
+      .mono { font-family: "Segoe UI", "Microsoft YaHei UI", sans-serif; font-variant-numeric: tabular-nums; }
+    </style>
+  </defs>
+
+  <rect width="1040" height="470" rx="20" fill="url(#bg2)"/>
+  <circle cx="960" cy="410" r="110" fill="#8B5CF6" opacity="0.07"/>
+  <circle cx="80" cy="60" r="95" fill="#059669" opacity="0.07"/>
+
+  <!-- =================================================================== -->
+  <!-- LEFT: COMPACT SETTINGS WINDOW (API PROVIDERS TAB)                   -->
+  <!-- =================================================================== -->
+  <g transform="translate(42, 34)" filter="url(#sh2)">
+    <rect width="588" height="398" rx="12" fill="#F4F5F8" stroke="#D5DAE3" stroke-width="1.2"/>
+
+    <!-- Titlebar -->
+    <path d="M 12 0 L 576 0 Q 588 0 588 12 L 588 30 L 0 30 L 0 12 Q 0 0 12 0 Z" fill="#FFFFFF"/>
+    <line x1="0" y1="30" x2="588" y2="30" stroke="#E5E7EB" stroke-width="1"/>
+    <text x="14" y="19" class="sans" font-size="11.5" font-weight="600" fill="#18181B">Fueldex 设置 · v1.0.0</text>
+    <text x="568" y="20" text-anchor="middle" class="sans" font-size="12" fill="#9CA3AF">✕</text>
+
+    <!-- Tab Bar -->
+    <rect x="14" y="42" width="112" height="27" rx="7" fill="#EAECF1"/>
+    <text x="70" y="60" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#52525B">外观与语言</text>
+
+    <rect x="132" y="42" width="112" height="27" rx="7" fill="#EAECF1"/>
+    <text x="188" y="60" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#52525B">指标与预警</text>
+
+    <rect x="250" y="42" width="112" height="27" rx="7" fill="#059669"/>
+    <text x="306" y="60" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#FFFFFF">油路接口</text>
+
+    <!-- Top-right live toast -->
+    <text x="572" y="60" text-anchor="end" class="mono" font-size="11" font-weight="600" fill="#2563EB">✓ 连通正常 $4.97/$5</text>
+
+    <!-- Left Provider List -->
+    <rect x="14" y="80" width="154" height="240" rx="6" fill="#FFFFFF" stroke="#D1D5DB"/>
+    <rect x="15" y="81" width="152" height="24" rx="4" fill="#0078D7"/>
+    <text x="23" y="97" class="sans" font-size="11.5" fill="#FFFFFF">Relay Alpha (alpha)</text>
+    <text x="23" y="121" class="sans" font-size="11.5" fill="#18181B">Relay Beta (beta)</text>
+
+    <rect x="14" y="328" width="74" height="25" rx="6" fill="#059669"/>
+    <text x="51" y="344" text-anchor="middle" class="sans" font-size="11" font-weight="600" fill="#FFFFFF">+ 新增</text>
+    <rect x="94" y="328" width="74" height="25" rx="6" fill="#DC2626"/>
+    <text x="131" y="344" text-anchor="middle" class="sans" font-size="11" font-weight="600" fill="#FFFFFF">- 删除</text>
+
+    <!-- Right Editor Card -->
+    <g transform="translate(178, 80)">
+      <rect width="396" height="273" rx="10" fill="#FFFFFF" stroke="#E2E5EC"/>
+
+      <!-- Row 1 -->
+      <text x="12" y="20" class="sans" font-size="10.5" fill="#52525B">Provider ID</text>
+      <rect x="12" y="25" width="178" height="22" rx="4" fill="#FFFFFF" stroke="#D1D5DB"/>
+      <text x="18" y="40" class="mono" font-size="11" fill="#18181B">alpha</text>
+
+      <text x="202" y="20" class="sans" font-size="10.5" fill="#52525B">显示名称</text>
+      <rect x="202" y="25" width="182" height="22" rx="4" fill="#FFFFFF" stroke="#D1D5DB"/>
+      <text x="208" y="40" class="sans" font-size="11" fill="#18181B">Relay Alpha</text>
+
+      <!-- Row 2 -->
+      <text x="12" y="61" class="sans" font-size="10.5" fill="#52525B">API Base URL</text>
+      <rect x="12" y="66" width="372" height="22" rx="4" fill="#FFFFFF" stroke="#D1D5DB"/>
+      <text x="18" y="81" class="mono" font-size="11" fill="#18181B">https://api.example-relay.com/v1</text>
+
+      <!-- Row 3 -->
+      <text x="12" y="102" class="sans" font-size="10.5" fill="#52525B">API Key (sk-...)</text>
+      <rect x="12" y="107" width="372" height="22" rx="4" fill="#FFFFFF" stroke="#D1D5DB"/>
+      <text x="18" y="122" class="mono" font-size="11" fill="#6B7280">sk-••••••••••••••••••••••••••••••••</text>
+
+      <!-- Row 4 -->
+      <text x="12" y="143" class="sans" font-size="10.5" fill="#52525B">默认模型</text>
+      <rect x="12" y="148" width="178" height="22" rx="4" fill="#FFFFFF" stroke="#D1D5DB"/>
+      <text x="18" y="163" class="mono" font-size="11" fill="#18181B">gpt-6.2-sol</text>
+
+      <text x="202" y="143" class="sans" font-size="10.5" fill="#52525B">标签颜色</text>
+      <rect x="202" y="148" width="182" height="22" rx="4" fill="#FFFFFF" stroke="#D1D5DB"/>
+      <text x="208" y="163" class="sans" font-size="11" fill="#18181B">Blue (#3B82F6)</text>
+      <text x="372" y="163" text-anchor="end" class="sans" font-size="10" fill="#6B7280">▾</text>
+
+      <!-- Row 5 -->
+      <text x="12" y="184" class="sans" font-size="10.5" fill="#52525B">查额度协议</text>
+      <rect x="12" y="189" width="222" height="22" rx="4" fill="#FFFFFF" stroke="#D1D5DB"/>
+      <text x="18" y="204" class="sans" font-size="11" fill="#18181B">自动识别 (推荐)</text>
+      <text x="222" y="204" text-anchor="end" class="sans" font-size="10" fill="#6B7280">▾</text>
+
+      <rect x="248" y="193" width="13" height="13" rx="3" fill="#FFFFFF" stroke="#9CA3AF"/>
+      <text x="267" y="204" class="sans" font-size="11" fill="#52525B">WebSocket</text>
+
+      <!-- Row 6: Local Budget Tracking -->
+      <rect x="12" y="220" width="13" height="13" rx="3" fill="#2563EB"/>
+      <path d="M 15 226.5 L 17.5 229 L 22 223.5" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="30" y="231" class="sans" font-size="10.5" fill="#7C3AED">本地预算记录（仅返回 Token 的 API）</text>
+
+      <!-- 5 Label-above-Input Columns -->
+      <g transform="translate(12, 237)">
+        <text x="0" y="9" class="sans" font-size="9.5" fill="#52525B">额度</text>
+        <rect x="0" y="13" width="50" height="19" rx="3" fill="#FFFFFF" stroke="#D1D5DB"/>
+        <text x="5" y="26" class="mono" font-size="10.5" fill="#18181B">10</text>
+
+        <text x="56" y="9" class="sans" font-size="9.5" fill="#52525B">货币</text>
+        <rect x="56" y="13" width="30" height="19" rx="3" fill="#FFFFFF" stroke="#D1D5DB"/>
+        <text x="65" y="26" class="sans" font-size="10.5" fill="#18181B">¥</text>
+
+        <text x="92" y="9" class="sans" font-size="9.5" fill="#52525B">输入/M</text>
+        <rect x="92" y="13" width="56" height="19" rx="3" fill="#FFFFFF" stroke="#D1D5DB"/>
+        <text x="97" y="26" class="mono" font-size="10.5" fill="#18181B">0.25</text>
+
+        <text x="154" y="9" class="sans" font-size="9.5" fill="#52525B">缓存/M</text>
+        <rect x="154" y="13" width="56" height="19" rx="3" fill="#FFFFFF" stroke="#D1D5DB"/>
+        <text x="159" y="26" class="mono" font-size="10.5" fill="#18181B">0.03</text>
+
+        <text x="216" y="9" class="sans" font-size="9.5" fill="#52525B">输出/M</text>
+        <rect x="216" y="13" width="56" height="19" rx="3" fill="#FFFFFF" stroke="#D1D5DB"/>
+        <text x="221" y="26" class="mono" font-size="10.5" fill="#18181B">1.25</text>
+      </g>
+
+      <!-- Stacked Right Buttons flush with bottom -->
+      <rect x="302" y="218" width="82" height="23" rx="6" fill="#475569"/>
+      <text x="343" y="233" text-anchor="middle" class="sans" font-size="10.5" font-weight="600" fill="#FFFFFF">测试连通</text>
+
+      <rect x="302" y="246" width="82" height="23" rx="6" fill="#3B82F6"/>
+      <text x="343" y="261" text-anchor="middle" class="sans" font-size="10.5" font-weight="600" fill="#FFFFFF">保存修改</text>
+    </g>
+
+    <!-- Global Bottom Bar -->
+    <text x="16" y="379" class="sans" font-size="10.5" fill="#8A909C">Fueldex v1.0.0 · © 2026 Charlie · MIT ·</text>
+    <text x="222" y="379" class="sans" font-size="10.5" fill="#2563EB">GitHub ↗</text>
+
+    <rect x="402" y="362" width="80" height="25" rx="6" fill="#EAECF1"/>
+    <text x="442" y="378" text-anchor="middle" class="sans" font-size="11" font-weight="600" fill="#18181B">取消</text>
+
+    <rect x="488" y="362" width="86" height="25" rx="6" fill="#059669"/>
+    <text x="531" y="378" text-anchor="middle" class="sans" font-size="11" font-weight="600" fill="#FFFFFF">应用并保存</text>
+  </g>
+
+  <!-- =================================================================== -->
+  <!-- RIGHT TOP: LIGHTWEIGHT MEMORY BENCHMARK CARD                        -->
+  <!-- =================================================================== -->
+  <g transform="translate(656, 34)" filter="url(#sh2)">
+    <rect width="342" height="190" rx="14" fill="#FFFFFF" stroke="#D5DAE3" stroke-width="1.2"/>
+
+    <text x="20" y="32" class="sans" font-size="13.5" font-weight="700" fill="#0F172A">资源占用 · Resource Usage</text>
+    <text x="20" y="50" class="sans" font-size="11" fill="#64748B">Windows 11 x64 · 后台常驻实测数据</text>
+
+    <!-- Big Metrics Row -->
+    <g transform="translate(20, 66)">
+      <rect width="144" height="62" rx="10" fill="#ECFDF5" stroke="#A7F3D0"/>
+      <text x="14" y="23" class="sans" font-size="10.5" fill="#047857">工作集内存 (RAM)</text>
+      <text x="14" y="49" class="mono" font-size="22" font-weight="700" fill="#059669">8.2 MB</text>
+
+      <rect x="158" y="0" width="144" height="62" rx="10" fill="#EFF6FF" stroke="#BFDBFE"/>
+      <text x="172" y="23" class="sans" font-size="10.5" fill="#1D4ED8">单文件体积 (.exe)</text>
+      <text x="172" y="49" class="mono" font-size="22" font-weight="700" fill="#2563EB">100 KB</text>
+    </g>
+
+    <!-- Extra details -->
+    <text x="20" y="152" class="sans" font-size="11" fill="#475569">• 私有提交内存：~30 MB · 刷新后自动 GC 回收</text>
+    <text x="20" y="172" class="sans" font-size="11" fill="#475569">• 零外部依赖 · Windows 自带 .NET 原生编译</text>
+  </g>
+
+  <!-- =================================================================== -->
+  <!-- RIGHT BOTTOM: SAFE ONE-CLICK SWITCHING FLOW CARD                    -->
+  <!-- =================================================================== -->
+  <g transform="translate(656, 242)" filter="url(#sh2)">
+    <rect width="342" height="190" rx="14" fill="#16171B" stroke="#2C2F38" stroke-width="1.2"/>
+
+    <text x="20" y="32" class="sans" font-size="13.5" font-weight="700" fill="#F3F4F6">通道切换流程 · Switching Flow</text>
+    <text x="20" y="50" class="sans" font-size="11" fill="#A1A1AA">保留 Plus 登录状态与历史对话配置</text>
+
+    <g transform="translate(20, 68)">
+      <circle cx="8" cy="8" r="7" fill="#059669"/>
+      <text x="8" y="12" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#FFFFFF">1</text>
+      <text x="24" y="12" class="sans" font-size="11.5" fill="#E4E4E7">结束后台 ChatGPT.exe 及相关辅助进程</text>
+
+      <circle cx="8" cy="36" r="7" fill="#3B82F6"/>
+      <text x="8" y="40" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#FFFFFF">2</text>
+      <text x="24" y="40" class="sans" font-size="11.5" fill="#E4E4E7">不修改 auth.json，切回 Plus 无需重新登录</text>
+
+      <circle cx="8" cy="64" r="7" fill="#8B5CF6"/>
+      <text x="8" y="68" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#FFFFFF">3</text>
+      <text x="24" y="68" class="sans" font-size="11.5" fill="#E4E4E7">保留全部 [model_providers.*]，历史对话正常显示</text>
+
+      <circle cx="8" cy="92" r="7" fill="#F59E0B"/>
+      <text x="8" y="96" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#FFFFFF">4</text>
+      <text x="24" y="96" class="sans" font-size="11.5" fill="#E4E4E7">重启 Codex 桌面端并更新托盘图标</text>
+    </g>
+  </g>
+
+  <text x="520" y="454" text-anchor="middle" class="sans" font-size="11" fill="#64748B">Unified Settings · Lightweight Footprint · Safe Provider Switching</text>
+</svg>

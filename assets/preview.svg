@@ -1,0 +1,226 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 560" width="1040" height="560">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F1F5F9"/>
+      <stop offset="50%" stop-color="#E8EEF5"/>
+      <stop offset="100%" stop-color="#DCE4F0"/>
+    </linearGradient>
+    <linearGradient id="iconGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#0F172A" flood-opacity="0.14"/>
+    </filter>
+    <filter id="darkShadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="16" stdDeviation="18" flood-color="#020617" flood-opacity="0.32"/>
+    </filter>
+    <style>
+      .sans { font-family: "Segoe UI", "Microsoft YaHei UI", -apple-system, BlinkMacSystemFont, sans-serif; }
+      .mono { font-family: "Segoe UI", "Microsoft YaHei UI", sans-serif; font-variant-numeric: tabular-nums; }
+    </style>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1040" height="560" rx="20" fill="url(#bgGrad)"/>
+
+  <!-- Subtle Decorative Grid Dots -->
+  <circle cx="980" cy="60" r="110" fill="#38BDF8" opacity="0.08"/>
+  <circle cx="60" cy="510" r="120" fill="#10B981" opacity="0.08"/>
+
+  <!-- Top Showcase Badges -->
+  <g transform="translate(56, 24)">
+    <!-- Mini Fueldex Icon -->
+    <rect x="0" y="0" width="28" height="28" rx="7" fill="#16181F"/>
+    <path d="M 7.5 20.5 A 9 9 0 1 1 20.5 20.5" fill="none" stroke="#3E4452" stroke-width="2.8" stroke-linecap="round"/>
+    <path d="M 7.5 20.5 A 9 9 0 1 1 21.5 12" fill="none" stroke="url(#iconGrad)" stroke-width="2.8" stroke-linecap="round"/>
+    <circle cx="14" cy="15" r="2.2" fill="#FFFFFF"/>
+
+    <text x="38" y="20" class="sans" font-size="16" font-weight="700" fill="#0F172A">Fueldex v1.0.0</text>
+
+    <!-- Feature Pills -->
+    <g transform="translate(530, 2)">
+      <rect x="0" y="0" width="96" height="24" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
+      <text x="48" y="16" text-anchor="middle" class="sans" font-size="11" font-weight="600" fill="#334155">100 KB .exe</text>
+
+      <rect x="104" y="0" width="96" height="24" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
+      <text x="152" y="16" text-anchor="middle" class="sans" font-size="11" font-weight="600" fill="#059669">~8 MB RAM</text>
+
+      <rect x="208" y="0" width="88" height="24" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
+      <text x="252" y="16" text-anchor="middle" class="sans" font-size="11" font-weight="600" fill="#334155">4 Themes</text>
+
+      <rect x="304" y="0" width="94" height="24" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
+      <text x="351" y="16" text-anchor="middle" class="sans" font-size="11" font-weight="600" fill="#334155">中文 / EN</text>
+    </g>
+  </g>
+
+  <!-- =================================================================== -->
+  <!-- LEFT PANEL: SILVER LIGHT (中文)                                      -->
+  <!-- =================================================================== -->
+  <g transform="translate(56, 72)" filter="url(#cardShadow)">
+    <rect width="440" height="444" rx="14" fill="#F4F5F8" stroke="#D5DAE3" stroke-width="1.2"/>
+
+    <!-- Header -->
+    <circle cx="24" cy="27" r="4.5" fill="#059669"/>
+    <text x="37" y="32" class="sans" font-size="16" font-weight="700" fill="#18181B">Fueldex</text>
+    <rect x="108" y="16" width="84" height="22" rx="6" fill="#EAECF1"/>
+    <text x="150" y="31" text-anchor="middle" class="sans" font-size="11" fill="#52525B">Plus 供油中</text>
+
+    <!-- Header Right Pills -->
+    <rect x="286" y="15" width="52" height="24" rx="6" fill="#EAECF1"/>
+    <text x="312" y="31" text-anchor="middle" class="sans" font-size="11" fill="#18181B">5m ▾</text>
+    <rect x="344" y="15" width="34" height="24" rx="6" fill="#EAECF1"/>
+    <text x="361" y="31" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#18181B">↻</text>
+    <rect x="384" y="15" width="34" height="24" rx="6" fill="#EAECF1"/>
+    <text x="401" y="31" text-anchor="middle" class="sans" font-size="13" fill="#18181B">⚙</text>
+
+    <line x1="16" y1="52" x2="424" y2="52" stroke="#E7EAF0" stroke-width="1"/>
+
+    <!-- Card 1: ChatGPT Plus -->
+    <g transform="translate(16, 64)">
+      <rect width="408" height="130" rx="12" fill="#FFFFFF" stroke="#5EEAD4" stroke-width="1.2"/>
+      <circle cx="18" cy="22" r="4" fill="#059669"/>
+      <text x="30" y="27" class="sans" font-size="13.5" font-weight="700" fill="#18181B">ChatGPT Plus</text>
+      <text x="130" y="27" class="sans" font-size="11" fill="#8A909C">· 免费重置 2</text>
+
+      <!-- Active pill -->
+      <rect x="322" y="11" width="72" height="24" rx="6" fill="#ECFDF5" stroke="#6EE7B7"/>
+      <text x="358" y="27" text-anchor="middle" class="sans" font-size="11" font-weight="600" fill="#059669">✓ 供油中</text>
+
+      <!-- 5h row -->
+      <text x="16" y="57" class="sans" font-size="11.5" fill="#52525B">5h 窗口</text>
+      <text x="392" y="57" text-anchor="end" class="mono" font-size="11.5" fill="#18181B">100%  ·  3h53m 重置</text>
+      <rect x="16" y="66" width="376" height="7" rx="3.5" fill="#E5E7EB"/>
+      <rect x="16" y="66" width="376" height="7" rx="3.5" fill="#059669"/>
+
+      <!-- 7d row -->
+      <text x="16" y="96" class="sans" font-size="11.5" fill="#52525B">7d 周限</text>
+      <text x="392" y="96" text-anchor="end" class="mono" font-size="11.5" fill="#18181B">39%  ·  12-10 15:41 重置</text>
+      <rect x="16" y="105" width="376" height="7" rx="3.5" fill="#E5E7EB"/>
+      <rect x="16" y="105" width="146" height="7" rx="3.5" fill="#059669"/>
+    </g>
+
+    <!-- Card 2: Relay A (USD Balance) -->
+    <g transform="translate(16, 206)">
+      <rect width="408" height="94" rx="12" fill="#FFFFFF" stroke="#E2E5EC" stroke-width="1"/>
+      <circle cx="18" cy="22" r="4" fill="#3B82F6"/>
+      <text x="30" y="27" class="sans" font-size="13.5" font-weight="700" fill="#18181B">Relay Alpha</text>
+      <text x="312" y="27" text-anchor="end" class="mono" font-size="13" font-weight="700" fill="#3B82F6">$4.97 / $5</text>
+
+      <rect x="322" y="11" width="72" height="24" rx="6" fill="#EAECF1"/>
+      <text x="358" y="27" text-anchor="middle" class="sans" font-size="11" fill="#18181B">切换</text>
+
+      <rect x="16" y="45" width="376" height="7" rx="3.5" fill="#E5E7EB"/>
+      <rect x="16" y="45" width="368" height="7" rx="3.5" fill="#3B82F6"/>
+
+      <text x="16" y="74" class="mono" font-size="11" fill="#52525B">输入 593.7K · 输出 5.6K</text>
+      <text x="392" y="74" text-anchor="end" class="mono" font-size="11" fill="#52525B">27 次 · 已用 $0.03</text>
+    </g>
+
+    <!-- Card 3: Relay B (Local Budget Tracking) -->
+    <g transform="translate(16, 312)">
+      <rect width="408" height="94" rx="12" fill="#FFFFFF" stroke="#E2E5EC" stroke-width="1"/>
+      <circle cx="18" cy="22" r="4" fill="#8B5CF6"/>
+      <text x="30" y="27" class="sans" font-size="13.5" font-weight="700" fill="#18181B">Relay Beta</text>
+      <text x="312" y="27" text-anchor="end" class="mono" font-size="13" font-weight="700" fill="#8B5CF6">估计剩余 ¥9.36 / ¥10</text>
+
+      <rect x="322" y="11" width="72" height="24" rx="6" fill="#EAECF1"/>
+      <text x="358" y="27" text-anchor="middle" class="sans" font-size="11" fill="#18181B">切换</text>
+
+      <rect x="16" y="45" width="376" height="7" rx="3.5" fill="#E5E7EB"/>
+      <rect x="16" y="45" width="352" height="7" rx="3.5" fill="#8B5CF6"/>
+
+      <text x="16" y="74" class="mono" font-size="11" fill="#52525B">输入 5.93M · 输出 25.3K · 命中 67%</text>
+      <text x="392" y="74" text-anchor="end" class="mono" font-size="11" fill="#52525B">98 次 · 估计消耗 ¥0.64</text>
+    </g>
+
+    <!-- Footer -->
+    <text x="18" y="428" class="sans" font-size="10.5" fill="#8A909C">Fueldex v1.0.0 · 上次测油：19:17:12 · ⚙ 设置</text>
+  </g>
+
+  <!-- =================================================================== -->
+  <!-- RIGHT PANEL: GRAPHITE DARK (English)                                -->
+  <!-- =================================================================== -->
+  <g transform="translate(544, 72)" filter="url(#darkShadow)">
+    <rect width="440" height="444" rx="14" fill="#16171B" stroke="#2C2F38" stroke-width="1.2"/>
+
+    <!-- Header -->
+    <circle cx="24" cy="27" r="4.5" fill="#3B82F6"/>
+    <text x="37" y="32" class="sans" font-size="16" font-weight="700" fill="#F3F4F6">Fueldex</text>
+    <rect x="108" y="16" width="112" height="22" rx="6" fill="#262931"/>
+    <text x="164" y="31" text-anchor="middle" class="sans" font-size="11" fill="#A1A1AA">Relay Alpha Active</text>
+
+    <!-- Header Right Pills -->
+    <rect x="286" y="15" width="52" height="24" rx="6" fill="#262931"/>
+    <text x="312" y="31" text-anchor="middle" class="sans" font-size="11" fill="#F3F4F6">5m ▾</text>
+    <rect x="344" y="15" width="34" height="24" rx="6" fill="#262931"/>
+    <text x="361" y="31" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#F3F4F6">↻</text>
+    <rect x="384" y="15" width="34" height="24" rx="6" fill="#262931"/>
+    <text x="401" y="31" text-anchor="middle" class="sans" font-size="13" fill="#F3F4F6">⚙</text>
+
+    <line x1="16" y1="52" x2="424" y2="52" stroke="#262830" stroke-width="1"/>
+
+    <!-- Card 1: ChatGPT Plus -->
+    <g transform="translate(16, 64)">
+      <rect width="408" height="130" rx="12" fill="#1E2026" stroke="#2C2F38" stroke-width="1"/>
+      <circle cx="18" cy="22" r="4" fill="#10B981"/>
+      <text x="30" y="27" class="sans" font-size="13.5" font-weight="700" fill="#F3F4F6">ChatGPT Plus</text>
+      <text x="130" y="27" class="sans" font-size="11" fill="#71717A">· 2 free resets</text>
+
+      <rect x="322" y="11" width="72" height="24" rx="6" fill="#2A2D37"/>
+      <text x="358" y="27" text-anchor="middle" class="sans" font-size="11" fill="#E4E4E7">Use</text>
+
+      <!-- 5h row -->
+      <text x="16" y="57" class="sans" font-size="11.5" fill="#A1A1AA">5h Window</text>
+      <text x="392" y="57" text-anchor="end" class="mono" font-size="11.5" fill="#F3F4F6">100%  ·  3h53m reset</text>
+      <rect x="16" y="66" width="376" height="7" rx="3.5" fill="#2E313A"/>
+      <rect x="16" y="66" width="376" height="7" rx="3.5" fill="#10B981"/>
+
+      <!-- 7d row -->
+      <text x="16" y="96" class="sans" font-size="11.5" fill="#A1A1AA">7d Weekly</text>
+      <text x="392" y="96" text-anchor="end" class="mono" font-size="11.5" fill="#F3F4F6">39%  ·  12-10 15:41</text>
+      <rect x="16" y="105" width="376" height="7" rx="3.5" fill="#2E313A"/>
+      <rect x="16" y="105" width="146" height="7" rx="3.5" fill="#10B981"/>
+    </g>
+
+    <!-- Card 2: Relay A (Active in Dark Mode!) -->
+    <g transform="translate(16, 206)">
+      <rect width="408" height="94" rx="12" fill="#1E2026" stroke="#2563EB" stroke-width="1.2"/>
+      <circle cx="18" cy="22" r="4" fill="#3B82F6"/>
+      <text x="30" y="27" class="sans" font-size="13.5" font-weight="700" fill="#F3F4F6">Relay Alpha</text>
+      <text x="312" y="27" text-anchor="end" class="mono" font-size="13" font-weight="700" fill="#60A5FA">$4.97 / $5</text>
+
+      <rect x="322" y="11" width="72" height="24" rx="6" fill="#172554" stroke="#3B82F6"/>
+      <text x="358" y="27" text-anchor="middle" class="sans" font-size="11" font-weight="600" fill="#60A5FA">✓ Active</text>
+
+      <rect x="16" y="45" width="376" height="7" rx="3.5" fill="#2E313A"/>
+      <rect x="16" y="45" width="368" height="7" rx="3.5" fill="#3B82F6"/>
+
+      <text x="16" y="74" class="mono" font-size="11" fill="#A1A1AA">In 593.7K · Out 5.6K</text>
+      <text x="392" y="74" text-anchor="end" class="mono" font-size="11" fill="#A1A1AA">27 reqs · -$0.03</text>
+    </g>
+
+    <!-- Card 3: Relay B -->
+    <g transform="translate(16, 312)">
+      <rect width="408" height="94" rx="12" fill="#1E2026" stroke="#2C2F38" stroke-width="1"/>
+      <circle cx="18" cy="22" r="4" fill="#A855F7"/>
+      <text x="30" y="27" class="sans" font-size="13.5" font-weight="700" fill="#F3F4F6">Relay Beta</text>
+      <text x="312" y="27" text-anchor="end" class="mono" font-size="13" font-weight="700" fill="#C084FC">Est. ¥9.36 / ¥10</text>
+
+      <rect x="322" y="11" width="72" height="24" rx="6" fill="#2A2D37"/>
+      <text x="358" y="27" text-anchor="middle" class="sans" font-size="11" fill="#E4E4E7">Use</text>
+
+      <rect x="16" y="45" width="376" height="7" rx="3.5" fill="#2E313A"/>
+      <rect x="16" y="45" width="352" height="7" rx="3.5" fill="#A855F7"/>
+
+      <text x="16" y="74" class="mono" font-size="11" fill="#A1A1AA">In 5.93M · Out 25.3K · Hit 67%</text>
+      <text x="392" y="74" text-anchor="end" class="mono" font-size="11" fill="#A1A1AA">98 reqs · ~¥0.64</text>
+    </g>
+
+    <!-- Footer -->
+    <text x="18" y="428" class="sans" font-size="10.5" fill="#71717A">Fueldex v1.0.0 · 19:17:12 · ⚙ Settings</text>
+  </g>
+
+  <!-- Bottom Caption -->
+  <text x="520" y="542" text-anchor="middle" class="sans" font-size="11.5" fill="#64748B">Silver Light (中文)  &amp;  Graphite Dark (English)  ·  github.com/Charlie-is-charlie/Fueldex</text>
+</svg>

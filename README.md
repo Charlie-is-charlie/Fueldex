@@ -2,6 +2,8 @@
 
 [中文](#中文) | [English](#english)
 
+![Fueldex Preview](./assets/preview.svg)
+
 ---
 
 ## 中文
@@ -21,6 +23,8 @@ Windows 任务栏托盘里的 Codex “油表”与多 API 通道切换工具。
 Fueldex 专注于“看油量”和“切油路”两项核心任务，力求稳定、轻便、易上手。
 
 ### 主要功能
+
+![Fueldex Settings & Architecture](./assets/settings-and-specs.svg)
 
 - **动态环形托盘图标**：常驻任务栏右下角，外圈进度弧线直观反映当前生效通道的剩余额度比例，不同通道以不同主题色区分。
 - **ChatGPT Plus 官方额度监控**：通过官方本地 `codex app-server` 接口读取 5 小时窗口、7 天周限额、重置倒计时与免费重置次数，不读取原始登录凭证。
