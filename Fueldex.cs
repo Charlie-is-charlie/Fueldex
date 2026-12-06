@@ -20,8 +20,8 @@ using Microsoft.Win32;
 [assembly: AssemblyProduct("Fueldex")]
 [assembly: AssemblyCompany("Charlie")]
 [assembly: AssemblyCopyright("Copyright © 2026 Charlie. MIT License.")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyFileVersion("1.1.0.0")]
 
 namespace Fueldex
 {
@@ -327,6 +327,10 @@ namespace Fueldex
         public int RefreshMinutes = 5;
         public double LowBalanceAlertUsd = 1.0;
         public double LowFuelPercentAlert = 15.0;
+        public bool ConfirmBeforeSwitch = true;
+        public string ToggleHotkey = "Ctrl+Alt+F";
+        public int WindowX = int.MinValue;
+        public int WindowY = int.MinValue;
         public MetricPrefs Metrics = new MetricPrefs();
         public List<ProviderConfig> Providers = new List<ProviderConfig>();
 
@@ -464,6 +468,10 @@ namespace Fueldex
                         s.RefreshMinutes = ToIntDef(root, "RefreshMinutes", 5);
                         s.LowBalanceAlertUsd = ToDoubleDef(root, "LowBalanceAlertUsd", 1.0);
                         s.LowFuelPercentAlert = ToDoubleDef(root, "LowFuelPercentAlert", 15.0);
+                        s.ConfirmBeforeSwitch = ToBoolDef(root, "ConfirmBeforeSwitch", true);
+                        s.ToggleHotkey = ToStrDef(root, "ToggleHotkey", "Ctrl+Alt+F");
+                        s.WindowX = ToIntDef(root, "WindowX", int.MinValue);
+                        s.WindowY = ToIntDef(root, "WindowY", int.MinValue);
 
                         if (root.ContainsKey("Metrics") && root["Metrics"] is Dictionary<string, object>)
                         {
@@ -537,6 +545,10 @@ namespace Fueldex
                     { "LinkScaleToFont", s.LinkScaleToFont }, { "UiScale", s.UiScale },
                     { "RefreshMinutes", s.RefreshMinutes }, { "LowBalanceAlertUsd", s.LowBalanceAlertUsd },
                     { "LowFuelPercentAlert", s.LowFuelPercentAlert },
+                    { "ConfirmBeforeSwitch", s.ConfirmBeforeSwitch },
+                    { "ToggleHotkey", s.ToggleHotkey ?? "None" },
+                    { "WindowX", s.WindowX },
+                    { "WindowY", s.WindowY },
                     { "Metrics", new Dictionary<string, object>
                         {
                             { "ShowTokens", s.Metrics.ShowTokens }, { "ShowRequests", s.Metrics.ShowRequests },
@@ -678,6 +690,16 @@ namespace Fueldex
         }
 
         private static string EscapeToml(string s) { return (s ?? "").Replace("\\", "\\\\").Replace("\"", "\\\""); }
+
+        public static bool IsCodexRunning()
+        {
+            string[] names = { "ChatGPT", "Codex", "codex" };
+            foreach (string n in names)
+            {
+                try { if (Process.GetProcessesByName(n).Length > 0) return true; } catch { }
+            }
+            return false;
+        }
 
         public static void SwitchChannelAndRestart(string targetId, List<ProviderConfig> providers)
         {
@@ -856,7 +878,7 @@ namespace Fueldex
                 proc = Process.Start(psi);
                 if (proc == null) { data.Error = isEn ? "codex CLI unavailable" : "无法启动 codex CLI"; return data; }
 
-                proc.StandardInput.WriteLine("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"clientInfo\":{\"name\":\"Fueldex\",\"version\":\"1.0.0\"}}}");
+                proc.StandardInput.WriteLine("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"clientInfo\":{\"name\":\"Fueldex\",\"version\":\"1.1.0\"}}}");
                 proc.StandardInput.Flush(); Thread.Sleep(450);
                 proc.StandardInput.WriteLine("{\"jsonrpc\":\"2.0\",\"method\":\"initialized\",\"params\":{}}");
                 proc.StandardInput.WriteLine("{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"account/rateLimits/read\",\"params\":{}}");
@@ -1096,6 +1118,7 @@ namespace Fueldex
         private NotifyIcon _trayIcon;
         private DashboardForm _form;
         private System.Windows.Forms.Timer _refreshTimer;
+        private HotkeyWindow _hotkeyWin;
         public AppSettings Settings { get; private set; }
         public ThemePalette Theme { get; private set; }
         public string ActiveProviderId { get; private set; }
@@ -1110,6 +1133,77 @@ namespace Fueldex
 
         [DllImport("user32.dll", SetLastError = true)]
         private static extern bool DestroyIcon(IntPtr hIcon);
+
+        [DllImport("user32.dll")]
+        private static extern bool SetForegroundWindow(IntPtr hWnd);
+
+        [DllImport("user32.dll", SetLastError = true)]
+        private static extern bool RegisterHotKey(IntPtr hWnd, int id, uint fsModifiers, uint vk);
+
+        [DllImport("user32.dll", SetLastError = true)]
+        private static extern bool UnregisterHotKey(IntPtr hWnd, int id);
+
+        private sealed class HotkeyWindow : NativeWindow, IDisposable
+        {
+            private const int WM_HOTKEY = 0x0312;
+            private const int HOTKEY_ID = 0x4655;
+            private Action _onPressed;
+            private bool _registered;
+
+            public HotkeyWindow(Action onPressed)
+            {
+                _onPressed = onPressed;
+                CreateHandle(new CreateParams());
+            }
+
+            public bool Register(string spec)
+            {
+                Unregister();
+                if (string.IsNullOrWhiteSpace(spec) || string.Equals(spec, "None", StringComparison.OrdinalIgnoreCase))
+                    return true;
+
+                uint mods = 0x4000; // MOD_NOREPEAT
+                uint vk = 0;
+                foreach (string raw in spec.Split('+'))
+                {
+                    string part = raw.Trim().ToUpperInvariant();
+                    if (part == "ALT") mods |= 0x0001;
+                    else if (part == "CTRL" || part == "CONTROL") mods |= 0x0002;
+                    else if (part == "SHIFT") mods |= 0x0004;
+                    else if (part == "WIN") mods |= 0x0008;
+                    else if (part.Length == 1 && part[0] >= 'A' && part[0] <= 'Z') vk = (uint)part[0];
+                    else if (part.Length == 1 && part[0] >= '0' && part[0] <= '9') vk = (uint)part[0];
+                }
+                if (vk == 0 || mods == 0x4000) return false;
+                _registered = RegisterHotKey(Handle, HOTKEY_ID, mods, vk);
+                return _registered;
+            }
+
+            public void Unregister()
+            {
+                if (_registered && Handle != IntPtr.Zero)
+                {
+                    try { UnregisterHotKey(Handle, HOTKEY_ID); } catch { }
+                    _registered = false;
+                }
+            }
+
+            protected override void WndProc(ref Message m)
+            {
+                if (m.Msg == WM_HOTKEY && m.WParam.ToInt32() == HOTKEY_ID)
+                {
+                    if (_onPressed != null) _onPressed();
+                    return;
+                }
+                base.WndProc(ref m);
+            }
+
+            public void Dispose()
+            {
+                Unregister();
+                if (Handle != IntPtr.Zero) DestroyHandle();
+            }
+        }
 
         public TrayAppContext()
         {
@@ -1128,6 +1222,8 @@ namespace Fueldex
             _trayIcon.MouseClick += (s, e) => { if (e.Button == MouseButtons.Left) ToggleDashboard(); };
 
             _form = new DashboardForm(this);
+            _hotkeyWin = new HotkeyWindow(() => ToggleDashboard());
+            ApplyHotkey(false);
 
             _refreshTimer = new System.Windows.Forms.Timer();
             _refreshTimer.Tick += (s, e) => TriggerRefresh();
@@ -1135,6 +1231,31 @@ namespace Fueldex
 
             ShowDashboard();
             TriggerRefresh();
+        }
+
+        public void ApplyHotkey(bool notifyOnFailure)
+        {
+            if (_hotkeyWin == null) return;
+            bool ok = _hotkeyWin.Register(Settings.ToggleHotkey);
+            if (!ok && notifyOnFailure)
+            {
+                _trayIcon.ShowBalloonTip(3500,
+                    Settings.T("Fueldex 快捷键冲突", "Fueldex Hotkey Conflict"),
+                    Settings.T("快捷键 " + Settings.ToggleHotkey + " 已被其他程序占用，请在设置中更换。", "Hotkey " + Settings.ToggleHotkey + " is in use by another app. Please choose another in Settings."),
+                    ToolTipIcon.Warning);
+            }
+        }
+
+        public void ResetDashboardPosition()
+        {
+            Settings.WindowX = int.MinValue;
+            Settings.WindowY = int.MinValue;
+            FuelHelper.SaveSettings(Settings);
+            if (_form != null)
+            {
+                var wa = Screen.PrimaryScreen.WorkingArea;
+                _form.Location = new Point(wa.Right - _form.Width - 12, wa.Bottom - _form.Height - 12);
+            }
         }
 
         public ProviderConfig FindProvider(string id)
@@ -1154,6 +1275,7 @@ namespace Fueldex
                 ActiveProviderId = FuelHelper.ReadActiveProviderId();
             }
             _alertedProviders.Clear();
+            ApplyHotkey(true);
             RebuildContextMenu();
             UpdateTrayVisuals();
             _form.RebuildAll();
@@ -1203,6 +1325,10 @@ namespace Fueldex
             miAuto.Click += (sender, e) => { FuelHelper.SetAutoStart(!miAuto.Checked); miAuto.Checked = FuelHelper.IsAutoStartEnabled(); };
             menu.Items.Add(miAuto);
 
+            var miResetPos = new ToolStripMenuItem(s.T("重置油表窗口位置", "Reset Window Position"));
+            miResetPos.Click += (sender, e) => { ResetDashboardPosition(); ShowDashboard(); };
+            menu.Items.Add(miResetPos);
+
             var miDir = new ToolStripMenuItem(s.T("打开 .codex 配置目录", "Open .codex Folder"));
             miDir.Click += (sender, e) => { try { Process.Start("explorer.exe", FuelHelper.CodexDir); } catch { } };
             menu.Items.Add(miDir);
@@ -1210,7 +1336,7 @@ namespace Fueldex
             menu.Items.Add(new ToolStripSeparator());
 
             var miExit = new ToolStripMenuItem(s.T("退出 Fueldex", "Quit Fueldex"));
-            miExit.Click += (sender, e) => { _trayIcon.Visible = false; _trayIcon.Dispose(); Application.Exit(); };
+            miExit.Click += (sender, e) => { if (_hotkeyWin != null) _hotkeyWin.Dispose(); _trayIcon.Visible = false; _trayIcon.Dispose(); Application.Exit(); };
             menu.Items.Add(miExit);
 
             _trayIcon.ContextMenuStrip = menu;
@@ -1256,10 +1382,32 @@ namespace Fueldex
 
         public void ShowDashboard()
         {
-            var wa = Screen.PrimaryScreen.WorkingArea;
-            _form.Location = new Point(wa.Right - _form.Width - 12, wa.Bottom - _form.Height - 12);
+            if (Settings.WindowX != int.MinValue && Settings.WindowY != int.MinValue)
+            {
+                var savedRect = new Rectangle(Settings.WindowX, Settings.WindowY, _form.Width, 60);
+                bool onScreen = false;
+                foreach (var scr in Screen.AllScreens)
+                {
+                    if (scr.WorkingArea.IntersectsWith(savedRect)) { onScreen = true; break; }
+                }
+                if (onScreen)
+                {
+                    _form.Location = new Point(Settings.WindowX, Settings.WindowY);
+                }
+                else
+                {
+                    var wa = Screen.PrimaryScreen.WorkingArea;
+                    _form.Location = new Point(wa.Right - _form.Width - 12, wa.Bottom - _form.Height - 12);
+                }
+            }
+            else
+            {
+                var wa = Screen.PrimaryScreen.WorkingArea;
+                _form.Location = new Point(wa.Right - _form.Width - 12, wa.Bottom - _form.Height - 12);
+            }
             _form.Show();
             _form.Activate();
+            try { SetForegroundWindow(_form.Handle); } catch { }
         }
 
         public void TriggerRefresh()
@@ -1330,8 +1478,41 @@ namespace Fueldex
         public void TriggerSwitch(string targetId)
         {
             if (_isSwitching) return;
+            var targetProv = FindProvider(targetId);
+            string label = targetId == "plus" ? "ChatGPT Plus" : (targetProv != null ? (string.IsNullOrEmpty(targetProv.Name) ? targetProv.Id : targetProv.Name) : targetId);
+            var activeProv = FindProvider(ActiveProviderId);
+            string fromLabel = ActiveProviderId == "plus" ? "ChatGPT Plus" : (activeProv != null ? (string.IsNullOrEmpty(activeProv.Name) ? activeProv.Id : activeProv.Name) : ActiveProviderId);
+            Color targetAccent = targetId == "plus" ? Theme.AccentPlus : FuelHelper.ParseHexColor(targetProv != null ? targetProv.ColorHex : null, Color.FromArgb(59, 130, 246));
+            bool sameChannel = string.Equals(ActiveProviderId, targetId, StringComparison.OrdinalIgnoreCase);
+
+            if (Settings.ConfirmBeforeSwitch)
+            {
+                bool codexRunning = FuelHelper.IsCodexRunning();
+                bool wasVisible = _form != null && _form.Visible;
+                _form.SuppressAutoHide = true;
+                try
+                {
+                    using (var dlg = new SwitchConfirmDialog(Settings, Theme, fromLabel, label, targetAccent, sameChannel, codexRunning))
+                    {
+                        if (dlg.ShowDialog() != DialogResult.OK)
+                        {
+                            if (wasVisible) _form.Activate();
+                            return;
+                        }
+                        if (dlg.DontAskAgain)
+                        {
+                            Settings.ConfirmBeforeSwitch = false;
+                            FuelHelper.SaveSettings(Settings);
+                        }
+                    }
+                }
+                finally
+                {
+                    _form.SuppressAutoHide = false;
+                }
+            }
+
             _isSwitching = true;
-            string label = targetId == "plus" ? "ChatGPT Plus" : (FindProvider(targetId) != null ? FindProvider(targetId).Name : targetId);
             _form.SetSwitchingState(true, Settings.T("正在切换至 " + label + " 供油并重启 Codex...", "Switching to " + label + " & restarting Codex..."));
             var snapshot = new List<ProviderConfig>(Settings.Providers);
 
@@ -1442,6 +1623,9 @@ namespace Fueldex
     {
         private TrayAppContext _ctx;
         public bool SuppressAutoHide { get; set; }
+        private bool _dragging = false;
+        private Point _dragCursorStart;
+        private Point _dragFormStart;
 
         private Panel _dotActive;
         private Label _lblTitle;
@@ -1484,7 +1668,36 @@ namespace Fueldex
             DoubleBuffered = true;
 
             RebuildAll();
-            Deactivate += (s, e) => { if (!SuppressAutoHide && Visible) { Hide(); FuelHelper.TrimMemory(); } };
+            BindDrag(this);
+            Deactivate += (s, e) => { if (!SuppressAutoHide && !_dragging && Visible) { Hide(); FuelHelper.TrimMemory(); } };
+        }
+
+        private void BindDrag(Control ctrl)
+        {
+            ctrl.MouseDown += (sender, e) =>
+            {
+                if (e.Button != MouseButtons.Left) return;
+                _dragging = true;
+                _dragCursorStart = Cursor.Position;
+                _dragFormStart = Location;
+            };
+            ctrl.MouseMove += (sender, e) =>
+            {
+                if (!_dragging) return;
+                Point cur = Cursor.Position;
+                Location = new Point(_dragFormStart.X + (cur.X - _dragCursorStart.X), _dragFormStart.Y + (cur.Y - _dragCursorStart.Y));
+            };
+            ctrl.MouseUp += (sender, e) =>
+            {
+                if (!_dragging) return;
+                _dragging = false;
+                if (Location != _dragFormStart)
+                {
+                    _ctx.Settings.WindowX = Left;
+                    _ctx.Settings.WindowY = Top;
+                    FuelHelper.SaveSettings(_ctx.Settings);
+                }
+            };
         }
 
         private int S(int px) { return (int)Math.Round(px * _ctx.Settings.EffectiveScale()); }
@@ -1533,8 +1746,11 @@ namespace Fueldex
                 ForeColor = t.TextPrimary,
                 BackColor = t.WindowBg,
                 Location = new Point(S(28), S(12)),
-                AutoSize = true
+                AutoSize = true,
+                Cursor = Cursors.SizeAll
             };
+            BindDrag(_lblTitle);
+            _lblTitle.DoubleClick += (sender, e) => _ctx.ResetDashboardPosition();
             Controls.Add(_lblTitle);
 
             _lblActivePill = new Label
@@ -1545,8 +1761,10 @@ namespace Fueldex
                 BackColor = t.PillBg,
                 Location = new Point(S(100), S(14)),
                 AutoSize = true,
-                Padding = new Padding(S(6), S(2), S(6), S(2))
+                Padding = new Padding(S(6), S(2), S(6), S(2)),
+                Cursor = Cursors.SizeAll
             };
+            BindDrag(_lblActivePill);
             Controls.Add(_lblActivePill);
 
             int btnH = S(24);
@@ -1606,8 +1824,10 @@ namespace Fueldex
                 ForeColor = t.TextDim,
                 BackColor = t.WindowBg,
                 Location = new Point(S(14), Height - S(22)),
-                Size = new Size(Width - S(28), S(16))
+                Size = new Size(Width - S(28), S(16)),
+                Cursor = Cursors.SizeAll
             };
+            BindDrag(_lblFooter);
             Controls.Add(_lblFooter);
 
             BuildCardsInsideScroll(contentH > maxBodyH);
@@ -1927,7 +2147,7 @@ namespace Fueldex
             }
 
             if (updated > DateTime.MinValue)
-                _lblFooter.Text = string.Format(s.T("Fueldex v1.0.0 · 上次测油：{0:HH:mm:ss} · ⚙ 设置", "Fueldex v1.0.0 · {0:HH:mm:ss} · ⚙ Settings"), updated);
+                _lblFooter.Text = string.Format(s.T("Fueldex v1.1.0 · 上次测油：{0:HH:mm:ss} · ⚙ 设置", "Fueldex v1.1.0 · {0:HH:mm:ss} · ⚙ Settings"), updated);
         }
 
         private void StyleSwitch(PillButton b, bool active, Color accent)
@@ -1955,6 +2175,149 @@ namespace Fueldex
     }
 
     // =========================================================================
+    // Channel Switch Confirmation Dialog
+    // =========================================================================
+    public class SwitchConfirmDialog : Form
+    {
+        private CheckBox _chkDontAsk;
+        public bool DontAskAgain { get { return _chkDontAsk != null && _chkDontAsk.Checked; } }
+
+        public SwitchConfirmDialog(AppSettings s, ThemePalette t, string fromLabel, string targetLabel, Color targetAccent, bool sameChannel, bool codexRunning)
+        {
+            Text = s.T("Fueldex · 确认切换", "Fueldex · Confirm Switch");
+            ClientSize = new Size(436, 268);
+            StartPosition = FormStartPosition.CenterScreen;
+            FormBorderStyle = FormBorderStyle.FixedDialog;
+            MaximizeBox = false;
+            MinimizeBox = false;
+            ShowInTaskbar = false;
+            TopMost = true;
+            KeyPreview = true;
+            BackColor = t.WindowBg;
+            ForeColor = t.TextPrimary;
+            Font = new Font("Microsoft YaHei UI", 8.8f);
+
+            KeyDown += (sender, e) =>
+            {
+                if (e.KeyCode == Keys.Escape)
+                {
+                    DialogResult = DialogResult.Cancel;
+                    Close();
+                }
+            };
+
+            Controls.Add(new Label
+            {
+                Text = sameChannel
+                    ? s.T("确认重新应用当前通道配置？", "Reapply active channel configuration?")
+                    : s.T("确认切换 Codex 通道？", "Switch Codex channel?"),
+                Location = new Point(18, 16),
+                Size = new Size(400, 24),
+                ForeColor = t.TextPrimary,
+                BackColor = t.WindowBg,
+                Font = new Font("Microsoft YaHei UI", 10.5f, FontStyle.Bold)
+            });
+
+            Controls.Add(new Label
+            {
+                Text = sameChannel
+                    ? (targetLabel + s.T("（当前生效通道）", " (Active Channel)"))
+                    : (fromLabel + "  →  " + targetLabel),
+                Location = new Point(18, 42),
+                Size = new Size(400, 22),
+                ForeColor = targetAccent,
+                BackColor = t.WindowBg,
+                Font = new Font("Microsoft YaHei UI", 9.0f, FontStyle.Bold)
+            });
+
+            Color cardFill = codexRunning
+                ? (t.IsLight ? Color.FromArgb(255, 251, 235) : Color.FromArgb(42, 34, 22))
+                : t.CardBg;
+            Color cardBorder = codexRunning
+                ? (t.IsLight ? Color.FromArgb(252, 211, 77) : Color.FromArgb(120, 82, 28))
+                : t.Border;
+            Color headColor = codexRunning
+                ? (t.IsLight ? Color.FromArgb(180, 83, 9) : Color.FromArgb(251, 191, 36))
+                : t.TextPrimary;
+
+            var card = new RoundedCard
+            {
+                Location = new Point(18, 72),
+                Size = new Size(400, 132),
+                FillColor = cardFill,
+                BorderColor = cardBorder,
+                BackColor = t.WindowBg
+            };
+            Controls.Add(card);
+
+            card.Controls.Add(new Label
+            {
+                Text = codexRunning
+                    ? s.T("⚠ 检测到 Codex 桌面端正在运行", "⚠ Codex Desktop is currently running")
+                    : s.T("当前未检测到运行中的 Codex 进程", "Codex Desktop is not running"),
+                Location = new Point(14, 12),
+                Size = new Size(372, 22),
+                ForeColor = headColor,
+                BackColor = cardFill,
+                Font = new Font("Microsoft YaHei UI", 9.0f, FontStyle.Bold)
+            });
+
+            card.Controls.Add(new Label
+            {
+                Text = codexRunning
+                    ? s.T("1. 切换将结束当前 Codex 进程并重启，请先确认没有正在执行的任务。\r\n2. 切换后请新建对话以使用新通道（旧对话仍沿用创建时的原通道，可用 @ 引用上下文）。",
+                          "1. Switching will close and restart Codex Desktop. Please verify no tasks are in progress.\r\n2. Start a new thread to use the new channel (existing threads keep their original provider; use @ to reference context).")
+                    : s.T("1. 确认后将更新 config.toml 并启动 Codex 桌面端，不修改 Plus 登录态。\r\n2. 启动后请新建对话以使用新通道（旧对话仍沿用创建时的原通道，可用 @ 引用上下文）。",
+                          "1. Confirming will update config.toml and launch Codex Desktop without touching your Plus login.\r\n2. Start a new thread to use the new channel (existing threads keep their original provider; use @ to reference context)."),
+                Location = new Point(14, 38),
+                Size = new Size(372, 84),
+                ForeColor = codexRunning ? t.TextPrimary : t.TextSecondary,
+                BackColor = cardFill,
+                Font = new Font("Microsoft YaHei UI", 8.5f)
+            });
+
+            _chkDontAsk = new CheckBox
+            {
+                Text = s.T("下次切换不再提示", "Don't ask again"),
+                Location = new Point(18, 224),
+                AutoSize = true,
+                ForeColor = t.TextDim,
+                BackColor = t.WindowBg,
+                Font = new Font("Microsoft YaHei UI", 8.2f)
+            };
+            Controls.Add(_chkDontAsk);
+
+            var btnCancel = new PillButton
+            {
+                Text = s.T("取消", "Cancel"),
+                Location = new Point(236, 218),
+                Size = new Size(84, 30),
+                CornerRadius = 7,
+                PillBg = t.PillBg,
+                PillHoverBg = t.PillHoverBg,
+                PillFg = t.TextPrimary,
+                Font = new Font("Microsoft YaHei UI", 8.6f, FontStyle.Bold)
+            };
+            btnCancel.Click += (sender, e) => { DialogResult = DialogResult.Cancel; Close(); };
+            Controls.Add(btnCancel);
+
+            var btnConfirm = new PillButton
+            {
+                Text = s.T("确认切换", "Switch Now"),
+                Location = new Point(328, 218),
+                Size = new Size(90, 30),
+                CornerRadius = 7,
+                PillBg = targetAccent,
+                PillHoverBg = Color.FromArgb(Math.Max(0, targetAccent.R - 18), Math.Max(0, targetAccent.G - 18), Math.Max(0, targetAccent.B - 18)),
+                PillFg = Color.White,
+                Font = new Font("Microsoft YaHei UI", 8.6f, FontStyle.Bold)
+            };
+            btnConfirm.Click += (sender, e) => { DialogResult = DialogResult.OK; Close(); };
+            Controls.Add(btnConfirm);
+        }
+    }
+
+    // =========================================================================
     // Compact Unified Tabbed Settings Form (Zero wasted space!)
     // =========================================================================
     public class UnifiedSettingsForm : Form
@@ -1968,8 +2331,8 @@ namespace Fueldex
         private int _activeTab = 0;
 
         // Tab 0: Appearance & Language
-        private ComboBox _cbLang, _cbTheme, _cbFont, _cbFontSize, _cbScale;
-        private CheckBox _chkLinkScale, _chkAutoStart;
+        private ComboBox _cbLang, _cbTheme, _cbFont, _cbFontSize, _cbScale, _cbHotkey;
+        private CheckBox _chkLinkScale, _chkAutoStart, _chkConfirmSwitch;
 
         // Tab 1: Metrics & Alerts
         private CheckBox _cTok, _cReq, _cSpent, _cHit, _cSpeed, _cModel, _cPlusReset;
@@ -1991,12 +2354,13 @@ namespace Fueldex
         private static readonly string[] ModeValues = { "auto", "openai_billing", "usage_usd", "usage_budget", "none" };
         private static readonly float[] FontSizes = { 8f, 8.5f, 9f, 9.5f, 10f, 11f, 12f, 13f };
         private static readonly double[] ScaleVals = { 0.9, 1.0, 1.15, 1.3 };
+        private static readonly string[] HotkeyVals = { "None", "Ctrl+Alt+F", "Ctrl+Shift+F", "Alt+F", "Alt+Q", "Ctrl+Alt+Q", "Ctrl+Alt+G" };
 
         public UnifiedSettingsForm(AppSettings s, ThemePalette t, int initialTab)
         {
             _s = s;
             _t = t;
-            Text = s.T("Fueldex 设置 · v1.0.0", "Fueldex Settings · v1.0.0");
+            Text = s.T("Fueldex 设置 · v1.1.0", "Fueldex Settings · v1.1.0");
             ClientSize = new Size(588, 398);
             StartPosition = FormStartPosition.CenterScreen;
             FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -2062,7 +2426,7 @@ namespace Fueldex
             // Global bottom bar: Copyright + GitHub on left, Cancel + Save on right
             Controls.Add(new Label
             {
-                Text = "Fueldex v1.0.0 · © 2026 Charlie · MIT ·",
+                Text = "Fueldex v1.1.0 · © 2026 Charlie · MIT ·",
                 Location = new Point(16, 365),
                 AutoSize = true,
                 ForeColor = _t.TextDim,
@@ -2117,7 +2481,7 @@ namespace Fueldex
             var card = new RoundedCard { Location = new Point(0, 4), Size = new Size(560, 294), FillColor = _t.CardBg, BorderColor = _t.Border, BackColor = _t.WindowBg };
             host.Controls.Add(card);
 
-            int lx = 18, rx = 290, y = 18;
+            int lx = 18, rx = 290, y = 14;
 
             // Row 1: Language + Theme
             AddLbl(card, _s.T("界面语言 (Language)", "Language"), lx, y);
@@ -2135,10 +2499,10 @@ namespace Fueldex
             int ti = Array.IndexOf(ThemeIds, (_s.Theme ?? "silver").ToLowerInvariant());
             _cbTheme.SelectedIndex = ti >= 0 ? ti : 0;
 
-            y += 64;
+            y += 56;
 
-            // Row 2: Font Family (6 Chinese + 2 English) + Font Size
-            AddLbl(card, _s.T("界面字体（6 常用中文 + 2 常用英文）", "Font Family (6 Chinese + 2 English)"), lx, y);
+            // Row 2: Font Family + Font Size
+            AddLbl(card, _s.T("界面字体 (Font Family)", "Font Family"), lx, y);
             _cbFont = MakeCombo(card, lx, y + 20, 246, _s.IsEn() ? FuelHelper.FontLabelsEn : FuelHelper.FontLabelsZh);
             int fi = Array.IndexOf(FuelHelper.FontChoices, _s.FontFamily);
             _cbFont.SelectedIndex = fi >= 0 ? fi : 0;
@@ -2154,9 +2518,9 @@ namespace Fueldex
             _cbFontSize = MakeCombo(card, rx, y + 20, 246, szItems.ToArray());
             _cbFontSize.SelectedIndex = selSz;
 
-            y += 64;
+            y += 56;
 
-            // Row 3: Window Scale + Link toggle
+            // Row 3: Window Scale + Global Toggle Hotkey
             AddLbl(card, _s.T("总界面大小 (Window Scale)", "Window Scale"), lx, y);
             _cbScale = MakeCombo(card, lx, y + 20, 246, new[]
             {
@@ -2169,11 +2533,30 @@ namespace Fueldex
             for (int i = 0; i < ScaleVals.Length; i++) if (Math.Abs(ScaleVals[i] - _s.UiScale) < 0.05) si = i;
             _cbScale.SelectedIndex = si;
 
+            AddLbl(card, _s.T("快捷键呼出油表 (Hotkey)", "Toggle Hotkey"), rx, y);
+            _cbHotkey = MakeCombo(card, rx, y + 20, 246, new[]
+            {
+                _s.T("关闭 (None)", "Disabled (None)"),
+                _s.T("Ctrl + Alt + F（默认）", "Ctrl + Alt + F (Default)"),
+                "Ctrl + Shift + F",
+                "Alt + F",
+                "Alt + Q",
+                "Ctrl + Alt + Q",
+                "Ctrl + Alt + G"
+            });
+            int hi = 1;
+            for (int i = 0; i < HotkeyVals.Length; i++)
+                if (string.Equals(HotkeyVals[i], _s.ToggleHotkey ?? "Ctrl+Alt+F", StringComparison.OrdinalIgnoreCase)) { hi = i; break; }
+            _cbHotkey.SelectedIndex = hi;
+
+            y += 58;
+
+            // Row 4: Auto-scale + Switch Confirmation
             _chkLinkScale = new CheckBox
             {
                 Text = _s.T("界面大小与字号自动联动（推荐）", "Auto-scale with font size"),
                 Checked = _s.LinkScaleToFont,
-                Location = new Point(rx, y + 22),
+                Location = new Point(lx, y),
                 AutoSize = true,
                 ForeColor = _t.TextPrimary, BackColor = _t.CardBg
             };
@@ -2181,12 +2564,22 @@ namespace Fueldex
             _cbScale.Enabled = !_chkLinkScale.Checked;
             card.Controls.Add(_chkLinkScale);
 
-            y += 68;
+            _chkConfirmSwitch = new CheckBox
+            {
+                Text = _s.T("切换通道前弹窗确认", "Confirm before switching channel"),
+                Checked = _s.ConfirmBeforeSwitch,
+                Location = new Point(rx, y),
+                AutoSize = true,
+                ForeColor = _t.TextPrimary, BackColor = _t.CardBg
+            };
+            card.Controls.Add(_chkConfirmSwitch);
 
-            // Row 4: Startup + Tip
+            y += 28;
+
+            // Row 5: Startup
             _chkAutoStart = new CheckBox
             {
-                Text = _s.T("开机自动启动 Fueldex（静默最小化到托盘）", "Launch Fueldex at Windows startup"),
+                Text = _s.T("开机自动启动（最小化到托盘）", "Launch at Windows startup"),
                 Checked = FuelHelper.IsAutoStartEnabled(),
                 Location = new Point(lx, y),
                 AutoSize = true,
@@ -2196,9 +2589,9 @@ namespace Fueldex
 
             card.Controls.Add(new Label
             {
-                Text = _s.T("提示：开启「与字号联动」后，调大字号会自动等比放大油表面板，避免排版拥挤。", "Tip: With Auto-scale enabled, larger fonts automatically expand the dashboard proportionally."),
+                Text = _s.T("提示：油表面板支持拖动顶部/底部调整位置（双击标题重置）；快捷键可随时全局呼出或隐藏面板。", "Tip: Drag the header/footer to move the dashboard (double-click title to reset); hotkey toggles it globally."),
                 Location = new Point(lx, y + 32),
-                Size = new Size(524, 22),
+                Size = new Size(524, 34),
                 ForeColor = _t.TextDim, BackColor = _t.CardBg,
                 Font = new Font("Microsoft YaHei UI", 8.0f)
             });
@@ -2517,7 +2910,9 @@ namespace Fueldex
             _s.FontSize = FontSizes[_cbFontSize.SelectedIndex >= 0 ? _cbFontSize.SelectedIndex : 2];
             _s.LinkScaleToFont = _chkLinkScale.Checked;
             _s.UiScale = ScaleVals[_cbScale.SelectedIndex >= 0 ? _cbScale.SelectedIndex : 1];
+            _s.ToggleHotkey = HotkeyVals[_cbHotkey.SelectedIndex >= 0 ? _cbHotkey.SelectedIndex : 1];
             FuelHelper.SetAutoStart(_chkAutoStart.Checked);
+            _s.ConfirmBeforeSwitch = _chkConfirmSwitch.Checked;
 
             _s.Metrics.ShowTokens = _cTok.Checked;
             _s.Metrics.ShowRequests = _cReq.Checked;

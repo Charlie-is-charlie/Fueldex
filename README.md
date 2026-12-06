@@ -34,12 +34,14 @@ Fueldex 专注于“看油量”和“切油路”两项核心任务，力求稳
   - 通用 `/v1/usage` 用量统计接口
   - **本地预算记录**：针对仅返回 Token 统计而不直接返回余额的通道，可自行填入初始充值金额与每百万 Token 单价（输入、缓存读取、输出），由本地自动估算剩余额度并绘制进度条。
 - **一键安全切换 Codex 桌面端**：自动结束 `ChatGPT.exe` 及相关辅助进程、备份 `config.toml`、更新默认 `model_provider` 并重启桌面端。
+  - **切换前确认弹窗**：自动检测 Codex 桌面端是否正在运行并提示检查进行中的任务，防止误触中断会话（可在设置中关闭或开启）。
   - **绝不修改 `auth.json`**，切回 Plus 账号时无需重新登录。
   - **完整保留所有已配置的 `[model_providers.*]` 定义**，切换通道后历史对话不会显示“模型提供商不可用”。
-- **可定制的界面与指标**：
+- **可定制的界面、交互与指标**：
   - 内置 4 套外观主题：银白极简（Silver）、石墨暗黑（Dark）、午夜海蓝（Navy）、暖纸护眼（Paper）。
   - 支持 **简体中文 / English** 完整双语界面切换。
   - 内置 8 款常用字体（6 款中文 + 2 款英文），支持字号调节与界面缩放自动联动。
+  - **面板自由拖动与全局快捷键**：支持拖动油表顶部或底部自定义停靠位置并自动记忆（双击标题或托盘右键可一键重置）；支持全局快捷键（默认 `Ctrl + Alt + F`，可在设置中修改或关闭）随时呼出/隐藏油表。
   - 卡片底部指标可按需勾选显示，支持自定义美元低余额与低剩余比例系统托盘提醒。
 
 ### 快速上手
@@ -97,12 +99,14 @@ Fueldex focuses on two core jobs—monitoring remaining quota and switching prov
   - Generic `/v1/usage` usage statistics endpoint
   - **Local Budget Tracking**: For relays that only return token counts without exposing account balance, enter your initial deposit and per-million token rates (Input, Cache Hit, Output) to automatically estimate remaining budget and render a fuel bar.
 - **One-Click Safe Codex Desktop Switching**: Cleanly terminates `ChatGPT.exe` and helper processes, backs up `config.toml`, updates the default `model_provider`, and relaunches Codex Desktop.
+  - **Pre-Switch Confirmation Dialog**: Detects whether Codex Desktop is currently running and prompts you to check for active tasks before restarting (configurable in Settings).
   - **Never modifies `auth.json`**, so switching back to ChatGPT Plus requires no re-login.
   - **Preserves all configured `[model_providers.*]` definitions**, preventing "model provider unavailable" errors on existing threads after switching.
-- **Customizable UI & Metrics**:
+- **Customizable UI, Interactions & Metrics**:
   - 4 built-in themes: Silver Light, Graphite Dark, Midnight Navy, and Warm Paper.
   - Full **Chinese / English** bilingual interface.
   - 8 built-in fonts (6 Chinese + 2 English) with adjustable font size and linked window auto-scaling.
+  - **Draggable Dashboard & Global Hotkey**: Drag the header or footer to place the dashboard anywhere with automatic position persistence (double-click the title or use the tray menu to reset); toggle visibility globally with a configurable hotkey (default `Ctrl + Alt + F`).
   - Toggleable card metrics and customizable low-balance / low-fuel tray notifications.
 
 ### Quick Start

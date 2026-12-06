@@ -27,7 +27,7 @@
     <!-- Titlebar -->
     <path d="M 12 0 L 576 0 Q 588 0 588 12 L 588 30 L 0 30 L 0 12 Q 0 0 12 0 Z" fill="#FFFFFF"/>
     <line x1="0" y1="30" x2="588" y2="30" stroke="#E5E7EB" stroke-width="1"/>
-    <text x="14" y="19" class="sans" font-size="11.5" font-weight="600" fill="#18181B">Fueldex 设置 · v1.0.0</text>
+    <text x="14" y="19" class="sans" font-size="11.5" font-weight="600" fill="#18181B">Fueldex 设置 · v1.1.0</text>
     <text x="568" y="20" text-anchor="middle" class="sans" font-size="12" fill="#9CA3AF">✕</text>
 
     <!-- Tab Bar -->
@@ -133,7 +133,7 @@
     </g>
 
     <!-- Global Bottom Bar -->
-    <text x="16" y="379" class="sans" font-size="10.5" fill="#8A909C">Fueldex v1.0.0 · © 2026 Charlie · MIT ·</text>
+    <text x="16" y="379" class="sans" font-size="10.5" fill="#8A909C">Fueldex v1.1.0 · © 2026 Charlie · MIT ·</text>
     <text x="222" y="379" class="sans" font-size="10.5" fill="#2563EB">GitHub ↗</text>
 
     <rect x="402" y="362" width="80" height="25" rx="6" fill="#EAECF1"/>

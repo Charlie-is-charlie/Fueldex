@@ -36,7 +36,7 @@
     <path d="M 7.5 20.5 A 9 9 0 1 1 21.5 12" fill="none" stroke="url(#iconGrad)" stroke-width="2.8" stroke-linecap="round"/>
     <circle cx="14" cy="15" r="2.2" fill="#FFFFFF"/>
 
-    <text x="38" y="20" class="sans" font-size="16" font-weight="700" fill="#0F172A">Fueldex v1.0.0</text>
+    <text x="38" y="20" class="sans" font-size="16" font-weight="700" fill="#0F172A">Fueldex v1.1.0</text>
 
     <!-- Feature Pills -->
     <g transform="translate(530, 2)">
@@ -135,7 +135,7 @@
     </g>
 
     <!-- Footer -->
-    <text x="18" y="428" class="sans" font-size="10.5" fill="#8A909C">Fueldex v1.0.0 · 上次测油：19:17:12 · ⚙ 设置</text>
+    <text x="18" y="428" class="sans" font-size="10.5" fill="#8A909C">Fueldex v1.1.0 · 上次测油：19:17:12 · ⚙ 设置</text>
   </g>
 
   <!-- =================================================================== -->
@@ -218,7 +218,7 @@
     </g>
 
     <!-- Footer -->
-    <text x="18" y="428" class="sans" font-size="10.5" fill="#71717A">Fueldex v1.0.0 · 19:17:12 · ⚙ Settings</text>
+    <text x="18" y="428" class="sans" font-size="10.5" fill="#71717A">Fueldex v1.1.0 · 19:17:12 · ⚙ Settings</text>
   </g>
 
   <!-- Bottom Caption -->
