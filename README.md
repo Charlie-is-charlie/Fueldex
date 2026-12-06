@@ -1,6 +1,17 @@
 # Fueldex
 
-[中文](#中文) | [English](#english)
+**Windows 任务栏 Codex 额度监控（油表）与多 API 中转站一键切换工具** · Lightweight Windows Tray Quota Monitor & API Relay Switcher for **OpenAI Codex Desktop**
+
+[![Release](https://img.shields.io/github/v/release/Charlie-is-charlie/Fueldex?color=2563EB&label=Release)](https://github.com/Charlie-is-charlie/Fueldex/releases)
+[![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078D6)](#快速上手)
+[![Footprint](https://img.shields.io/badge/Footprint-~110%20KB%20%7C%20~8%20MB%20RAM-16A34A)](#设计初衷)
+[![License](https://img.shields.io/badge/License-MIT-64748B)](./LICENSE)
+
+[中文文档](#中文) | [English](#english) | [下载最新版 Download v1.1.0](https://github.com/Charlie-is-charlie/Fueldex/releases/latest)
+
+> 一眼看清 **ChatGPT Plus 5 小时 / 7 天限额** 与 **One-API / New-API / 第三方中转站余额**，一键安全切换 Codex 桌面端 `config.toml` 供油通道（不改 `auth.json`、保留历史对话），原生 C# 单文件常驻仅约 **8 MB** 内存。
+>
+> Monitor **ChatGPT Plus 5h / 7d quotas** and **One-API / New-API / custom relay balances** from your Windows system tray, and switch Codex Desktop `config.toml` providers in one click without touching `auth.json`. Native single-file `.exe` with ~**8 MB** idle RAM.
 
 ![Fueldex Preview](./assets/preview.svg)
 
